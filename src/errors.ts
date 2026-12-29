@@ -85,6 +85,13 @@ export function mesheryctlIncompatibleError(
 }
 
 /**
+ * Warnings that mesheryctl prints to stderr ahead of the actual error: its own
+ * `DEPRECATION:` lines and those of its flag library.
+ */
+const DEPRECATION_WARNING =
+  /^(?:DEPRECATION:|Flag (?:--|shorthand -)\S+ has been deprecated, |Command "[^"]*" is deprecated, )/;
+
+/**
  * Phrases mesheryctl prints when the request failed for lack of a valid login
  * (see ErrUnauthenticated, ErrInvalidToken and ErrAttachAuthToken in
  * mesheryctl/pkg/utils/error.go). Bare "auth", "login" or "token" substrings
@@ -128,10 +135,9 @@ export function mapMesheryctlError(
   exitCode: number,
   options?: MapMesheryctlErrorOptions,
 ): AxiError {
-  // mesheryctl prints deprecation warnings to stderr ahead of the actual error.
   const text = stderr
     .split(/\r?\n/)
-    .filter((line) => !line.startsWith('DEPRECATION:'))
+    .filter((line) => !DEPRECATION_WARNING.test(line))
     .join('\n')
     .trim();
   const first = text.split('\n')[0] ?? '';

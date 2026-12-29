@@ -1066,6 +1066,19 @@ describe('mapMesheryctlError deprecation warnings', () => {
     });
   });
 
+  it.each([
+    // Copied from `mesheryctl design import -f nope.yaml -s "Kubernetes Manifest"`.
+    'Flag --source-type has been deprecated, the source type is now detected automatically; this flag is ignored and will be removed in a future release',
+    'Flag shorthand -s has been deprecated, use --source-type',
+    'Command "apply" is deprecated, use import',
+  ])('reports the error that follows %s', (flagWarning) => {
+    const error = 'Error: open nope.yaml: no such file or directory';
+    expect(mapMesheryctlError(`${flagWarning}\n${warning}\n${error}\n`, 1)).toMatchObject({
+      message: error,
+      code: 'NOT_FOUND',
+    });
+  });
+
   it('falls back to the exit code when there is only a warning', () => {
     expect(mapMesheryctlError(`${warning}\n`, 1)).toMatchObject({
       message: 'mesheryctl exited with code 1',
