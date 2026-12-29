@@ -57,6 +57,7 @@ const listSchema: FieldDef[] = [
 ];
 
 const viewSchema: FieldDef[] = [
+  field('id'),
   field('name'),
   field('version'),
   field('category'),
@@ -93,6 +94,7 @@ function normalizeModel(item: Record<string, unknown>): Record<string, unknown> 
     .find((value): value is string => typeof value === 'string' && value.trim() !== '')
     ?.trim();
   return {
+    id: item['id'] ?? item['ID'],
     name: item['name'] ?? item['Name'],
     // The top-level version is the definition schema version. Prefer the
     // nested model release version so agents can identify what is installed.

@@ -785,6 +785,7 @@ describe('list commands use Server API (no --output-format spawn)', () => {
       jsonResponse({
         components: [
           {
+            id: 'fda1c4e7-14ae-4435-8236-adfb9cea0395',
             displayName: 'Infisical Secret',
             model: {
               name: 'infisical-operator',
@@ -804,9 +805,9 @@ describe('list commands use Server API (no --output-format spawn)', () => {
     );
     const out = await componentCommand(['list', '--full']);
     expect(out).toContain('count: 1');
-    expect(out).toContain('components[1]{name,kind,model,version,api_version}:');
+    expect(out).toContain('components[1]{id,name,kind,model,version,api_version}:');
     expect(out).toContain(
-      'Infisical Secret,InfisicalSecret,infisical-operator,v0.11.12,secrets.infisical.com/v1alpha1',
+      'fda1c4e7-14ae-4435-8236-adfb9cea0395,Infisical Secret,InfisicalSecret,infisical-operator,v0.11.12,secrets.infisical.com/v1alpha1',
     );
     expect(out).not.toContain(',null');
   });
@@ -817,6 +818,7 @@ describe('list commands use Server API (no --output-format spawn)', () => {
       jsonResponse({
         components: [
           {
+            id: '123b6f21-db8c-4a51-8dec-2f4cf727fe51',
             name: 'Pod',
             kind: 'Pod',
             model: 'kubernetes',
@@ -829,9 +831,35 @@ describe('list commands use Server API (no --output-format spawn)', () => {
     );
     const out = await componentCommand(['list', '--full']);
     expect(out).toContain('count: 1');
-    expect(out).toContain('components[1]{name,kind,model,version,api_version}:');
-    expect(out).toContain('Pod,Pod,kubernetes,v1.25.2,v1');
+    expect(out).toContain('components[1]{id,name,kind,model,version,api_version}:');
+    expect(out).toContain('123b6f21-db8c-4a51-8dec-2f4cf727fe51,Pod,Pod,kubernetes,v1.25.2,v1');
     expect(out).not.toContain(',null');
+  });
+});
+
+describe('IDs of models and components', () => {
+  const id = '9a1f0c52-5d5c-4f5e-9a57-2f8f8e0f6b11';
+
+  it.each([
+    ['component', 'components', componentCommand],
+    ['model', 'models', modelCommand],
+  ] as const)('%s list prints the ID with --fields and not by default', async (_name, key, run) => {
+    setServerAuth(fakeAuth);
+    setServerFetcher(async () =>
+      jsonResponse({ [key]: [{ id, name: 'Field Export' }], totalCount: 1 }),
+    );
+
+    expect(await run(['list', '--fields', 'id,name'])).toContain(`  ${id},Field Export`);
+    expect(await run(['list'])).not.toContain(id);
+  });
+
+  it.each([
+    ['component', componentCommand],
+    ['model', modelCommand],
+  ] as const)('%s view prints the ID', async (_name, run) => {
+    setMesheryctlRunner(async () => ok(JSON.stringify({ id, name: 'Field Export' })));
+
+    expect(await run(['view', 'Field Export'])).toContain(`id: ${id}`);
   });
 });
 

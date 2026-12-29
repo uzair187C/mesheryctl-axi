@@ -34,6 +34,8 @@ flags{list}:
   --page, --pagesize, --limit, --fields, --full
 flags{view}:
   --fields, --full
+notes:
+  components of different models can share a name; list --fields id,name,model shows the IDs, and view accepts an ID
 examples:
   mesheryctl-axi component list
   mesheryctl-axi component view <name|id>
@@ -42,6 +44,7 @@ examples:
 const listSchema: FieldDef[] = [field('name'), field('kind'), field('model'), field('version')];
 
 const viewSchema: FieldDef[] = [
+  field('id'),
   field('name'),
   field('kind'),
   field('model'),
@@ -82,6 +85,7 @@ function normalizeComponent(item: Record<string, unknown>): Record<string, unkno
   const version = modelReleaseVersion ?? resourceVersion ?? item['version'];
 
   return {
+    id: item['id'] ?? item['ID'],
     name: item['name'] ?? item['displayName'] ?? item['DisplayName'] ?? item['Name'],
     kind,
     model: modelName,
